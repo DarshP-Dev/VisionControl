@@ -20,3 +20,12 @@ before live use.
 [Phase 3.7 reliability report and final acceptance plan](PHASE_3_7.md) documents
 the audit, measured CPU changes, safety hardening, regression tests and exact
 PowerShell commands. Real webcam/desktop acceptance remains pending owner testing.
+
+## Atlas · Phase 5
+
+[Atlas roadmap](docs/atlas/ATLAS_PHASE_5_ROADMAP.md) ·
+[Phase 5.0 completion audit](docs/atlas/PHASE_5_0_COMPLETION_AUDIT.md) ·
+[Phase 5.1 audio infrastructure brief](docs/atlas/ATLAS_PHASE_5_1_BRIEF.md)
+
+Atlas is a proposed Windows desktop assistant. Its development can proceed in
+parallel with [Phase 4 hardware work](hardware/freestanding_mount/README.md).

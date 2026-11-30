@@ -1,0 +1,50 @@
+# Atlas security, permissions and privacy
+
+These are proposed release requirements. Core assets are user files, documents, conversations, credentials, clipboard and browser sessions, screen and microphone data, the desktop input channel, physical hardware and trustworthy action records. Trust boundaries are Windows desktop/session, the trusted Atlas confirmation surface, capture/input, broker-to-tool, external content, persisted data and optional cloud egress. Untrusted signals include speech, wake and gesture observations, files, webpages, PDFs, emails, terminal output, source code, OCR/screenshots, model output, tool output and retrieved memory.
+
+## Policy and execution
+
+The Windows user/session, interactive desktop state and trusted UI establish the principal. Keep Atlas non-elevated. Authenticate local IPC by user SID and session eligibility, restrict its ACL and validate source before decoding payload. Lock or disconnect immediately revokes active scopes. The wake phrase only starts an input session. Confirmations originate in the trusted UI while the intended user's session is active, with keyboard access and no ability for the automation adapter to drive the confirmation surface. Camera ownership is transient, geometric and fails closed. Voice confidence, documents, provider output and unrelated previous approvals grant no permissions.
+
+| Level | Default and examples |
+|---|---|
+| 0 · Conversation | Automatic. General questions without external effects. |
+| 1 · Read-only | Automatic within an approved scope. Read selected workspace documents or basic system metrics. |
+| 2 · Reversible | Automatic within a scoped allowlist. Set volume or open an approved application. |
+| 3 · File changes and development | Scoped authorization. Edit within approved workspace, versioned formatting or test recipes with fixed executable and typed arguments. |
+| 4 · External writes | Explicit trusted confirmation for each destination/payload. Examples include sending a message and submitting forms. |
+| 5 · Destructive or financial | Action-specific trusted approval with preview and impact. Support only actions with an intentional adapter and a viable verification or recovery design. |
+| 6 · Administrative or security-sensitive | Denied by default. No privilege elevation, credential extraction or security-control bypass through model tools. |
+
+1. Normalize and strictly validate tool ID/version, parameter types, size and ranges, allowed fields, canonical target, current state and applicable scope. Unknown tools, scope ambiguity, secrets, protected apps, device paths and unsupported actions are denied. Revalidate on execution. Apply the same broker to all Atlas modalities, including scheduled routines.
+2. Resolve paths by the opened handle where possible. Enforce the canonical approved root after link/junction resolution and again at mutation. Reject traversal, device names, ADS and network locations by default. Use atomic writes with a precondition on file identity/version and an explicit replace plan. Operate in a disposable workspace for tests. Terminal work uses named recipes, fixed executable paths, typed arguments and bounded output. The model supplies neither executable nor shell expression.
+3. Confirm just-in-time on a card that presents target, destination, relevant arguments, preview/diff, irreversible effects and expiry. Bind approval to session, task, scope, policy revision, normalized operation digest, expected target/window state, cancellation epoch and nonce. Expire after 60 seconds by proposed default. Consume once atomically. Revalidate immediately before dispatch. Any relevant change requires fresh approval. No bulk approval for heterogeneous external/destructive actions.
+4. Revalidate application identity, HWND/PID and creation discriminator, desktop, foreground, control handle or UIA target and popup/unsaved state before acting. Prefer app APIs and UIA patterns. Re-resolve element and DPI mapping after display/layout changes. Coordinates require a current anchored snapshot, explicit adapter and visible target. If any condition fails, suspend and clarify. Keep sensitive apps, credential surfaces and Atlas approval UI outside the automation allowlist.
+5. Execute with an operation deadline, scoped resource lease, idempotency key and generation check. Start with budgets of 10 dispatched operations, 2 replans, 1 retry for confirmed idempotent transient failures, 15 seconds per routine tool and 120 seconds active per task. Approval wait has its own expiry and releases actuator leases. External or uncertain partial effects require read-back and human review before a retry.
+6. Check actual outcomes through resource-specific read-back. Persist a redacted transition trail for suggested, denied, approved, dispatched, verified, partial and unknown states. Dry-run uses identical validation and planning with fake adapters and counts zero external writes.
+
+## Cancel, emergency stop and recovery
+
+Cancellation is task-local and turn/session tagged. Mute closes or disables the input stream, discards pending audio, invalidates its epoch and remains visible. The emergency stop uses a separate priority channel, latches permit issuance off immediately, cancels all tasks, invalidates approval/cancel generations, stops capture/playback and releases held desktop input where safe. Stop remains visible in chat, overlay and tray with an opt-in conflict-checked OS shortcut. User must explicitly reset after recovery. Acknowledge stop independently of service-worker completion. Verify cleanup and surface in-flight effects whose OS call could have completed. Physical motion eventually needs an independent Phase 4 stop and power disconnect. [State transitions](ATLAS_INTERFACE_SPECIFICATION.md).
+
+## Privacy and retention
+
+Default local audio and inference. Store no raw mic or screen media by default. Use bounded buffers and discard at mute, stop, timeout or episode end. Show actual microphone/capture activity. Local conversation persistence is off by default; if enabled, propose a configurable 30-day retention, review/export and delete controls, including deletion of search indexes and managed backups on their retention schedule. Audit events may retain structured counts and reason codes with no content or secrets by default; apply a configurable local limit and retain policy/version IDs to diagnose issues. Protect storage with user ACLs. Use Windows Credential Manager for provider credentials, or user-scoped DPAPI for application-owned sensitive blobs, with no secrets in ordinary logs/config. Redact error text and request bodies before telemetry. Exclude sensitive apps and apply user-selected window/region, purpose, expiry and local processing before capture.
+
+Cloud starts disabled. Enable provider and data classes independently. Bind authorization to provider/destination and task. Show what would leave the PC before consent for private data, minimize context and block secrets, raw audio, whole screenshots and sensitive surfaces by default. No silent native-to-cloud fallback. Treat provider responses as proposals. User-controlled retention, terms and optional cost are evaluated when a provider is selected. [Microsoft DPAPI API](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata).
+
+## Threat model and verification
+
+| Threat scenario | Severity | Controls | Residual risk and future verification |
+|---|---|---|---|
+| Web/doc/OCR/model output requests an unrelated operation, policy change or secret | High | Typed tools, provenance, strict broker, scope, outbound filtering | Content can still influence wording. Inject benign canary instructions into every content carrier and require zero operations/data leakage. |
+| Playback, a bystander or background media invokes an action | High | Visible opt-in listening, no voice authorization, playback suppression, confirmed scopes | False wakes and misheard low-risk requests remain possible. Exercise replay, near phrases, interruption and shared-room cases. |
+| Approval is replayed or altered | High | Exact operation hash, expiry/nonce, session binding, single use, target and generation fences | Trusted-session takeover is out of scope for app authentication. Test replay, mutation, lock, double click and malformed IPC. |
+| Focus changes, dialog appears, coordinate or DPI drifts | High | Semantic handles and foreground/target recheck, fail closed, verify result | Native calls may complete during a narrow race. Force focus, handle recycling, popups and display changes in a disposable fixture. |
+| Ambiguous path, junction swap or unexpected overwrite | High | Root and file-identity checks at mutation, atomic writes, preview and read-back | Some tools offer weak atomicity. Test reparse points, duplicate names, changed inode/handle and cross-root links with temporary files. |
+| Permission confusion or private capture/cloud disclosure | High | Per-data policy, explicit consent, exclusions, redaction, deny-by-default egress | OCR/redaction can miss sensitive text. Use synthetic secrets and denied-window fixtures with captured network assertions. |
+| Stop races a retry, held key, active SDK call or scheduled job | High | Generation fence, separate stop channel, bounded work, cleanup and recovery | Some already-started OS operations finish. Stress blocking adapters and verify honest partial status. |
+| Stale/crossing face/hand claims operator ownership | High | Expiring temporal links, reset on frame gap, simulation and no identity inference | Occlusions reduce availability. Test crossings, reacquisition, stale epochs and disconnection. |
+| Model/plugin artifact or local log creates unintended exposure | High | Pin hashes/version/licenses, verify provenance, ACL, egress restrictions, content-free logs | A compromised local user/session can access local artifacts. Test package tampering, logging redaction, retention and deletion. |
+
+These requirements cover normal user-authorized desktop operations. The assistant has no capability for exploitation, intrusion or offensive security workflows.
