@@ -1,6 +1,6 @@
 # Phase 5.0 completion audit
 
-**Documentation ready for review. Full Phase 5.0 acceptance is pending.** Live camera, tracking, gesture latency, production startup and per-workload GPU measurements remain unavailable. Recorded test counts apply to the executed automated suites. Phase 5.1 is ready to start after owner authorization and branch/base selection, with the live baseline needed to close its future regression gate.
+**The owner approved the Phase 5.0 design. Full performance acceptance remains pending.** Finalization verified the corrected UGREEN connection and restored the pinned face model. The existing local Atlas branch is ready for separately authorized Phase 5.1 audio work. Complete the remaining vision baselines before applying the future vision regression gate.
 
 ## Work packages
 
@@ -9,15 +9,15 @@
 | 5.0A · Repository and Git | PASS | [Local and upstream verification](PHASE_5_0_REPOSITORY_AUDIT.md#git-snapshot) | Verify sibling worktree state if relevant to an integration. |
 | 5.0B · Previous phases | PASS | [Milestone table and Phase 4 follow-on](PHASE_5_0_REPOSITORY_AUDIT.md#previous-milestones-and-strength-of-evidence) | Preserve owner acceptance and electrical/assembly gates. |
 | 5.0C · Current architecture and reuse | PASS | [Component inventory](PHASE_5_0_REPOSITORY_AUDIT.md#implementation-and-reuse), [eight diagrams](ATLAS_ARCHITECTURE.md) | — |
-| 5.0D · Host assessment | PARTIAL | [Physical probes and obstacles](ATLAS_HARDWARE_ASSESSMENT.md) | Confirm installed RAM, usable camera and SAPI choices in the owner session. Accelerator execution remains a future benchmark. |
-| 5.0E · Baseline benchmarks | PARTIAL | [Three repeated synthetic methods, four blocked camera modes](ATLAS_PERFORMANCE_BASELINE.md) | Repeat live owner baseline and collect active/idle CPU/RSS, pacing, startup and available GPU/VRAM readings. |
+| 5.0D · Host assessment | PARTIAL | [Owner RAM/NPU evidence, microphone and camera, working-session memory](ATLAS_HARDWARE_ASSESSMENT.md) | Capture controlled normal-use RAM and characterize the desktop. Confirm audio activity and local voice availability as applicable. |
+| 5.0E · Baseline benchmarks | PARTIAL | [Live finalization and retained synthetic measurements](ATLAS_PERFORMANCE_BASELINE.md) | See the changed disposition below. |
 | 5.0F · Technology options | PASS | [Primary source matrix and provisional choices](ATLAS_TECHNOLOGY_EVALUATION.md) | Verify exact wheels, artifacts and benchmarks when selected. |
 | 5.0G · Proposed Atlas architecture | PASS | [Layers, module layout, trust boundaries, and ADRs](ATLAS_ARCHITECTURE.md) | — |
 | 5.0H · Contracts and events | PASS | [Contracts, concurrency and lifecycle](ATLAS_ARCHITECTURE.md#6--shared-events-and-concurrency) | — |
 | 5.0I · Permission, security and privacy | PASS | [Policy, privacy, authorization and testable threat model](ATLAS_SECURITY_DESIGN.md) | Implement and test before live use. |
 | 5.0J · Atlas chat/interface | PASS | [Modes, transcript fidelity and wireframes](ATLAS_INTERFACE_SPECIFICATION.md) | Prototype in 5.3. |
 | 5.0K · Testing strategy | PASS | [Milestone matrix and measurable gates](ATLAS_TEST_STRATEGY.md) | Use matched Windows conditions at acceptance. |
-| 5.0L · Parallel development | PASS | [Base, proposed branch and merge strategy](ATLAS_PHASE_5_ROADMAP.md#parallel-development) | Owner chooses when to create the branch/worktree. Git metadata was read-only and branch creation optional. |
+| 5.0L · Parallel development | PASS | [Existing branch, worktrees and stable merge base verified](PHASE_5_0_REPOSITORY_AUDIT.md#finalization-git-state) | Use the existing local Atlas branch for finalization. |
 | 5.0M · Resources and budget | PASS | [Model sizing, concurrency and costs](ATLAS_TECHNOLOGY_EVALUATION.md#resource-and-financial-budget) | Verify estimates on this host. |
 | 5.0N · Documentation and ADRs | PASS | [Document index](#deliverables) | — |
 | 5.0O · Phase 5.1 preparation | PASS | [Audio contracts, tests and stopping point](ATLAS_PHASE_5_1_BRIEF.md) | Separate authorization, provisional wheel qualification and owner baseline. |
@@ -55,9 +55,29 @@
 | No unauthorized modifications | PASS | [Worklog and Git evidence](PHASE_5_0_WORKLOG.md) | — |
 | Existing user changes preserved | PASS | [Clean starting tree, sibling worktrees untouched](PHASE_5_0_REPOSITORY_AUDIT.md#git-snapshot) | — |
 | Phase 5.1 implementation deferred | PASS | [Starting authorization and scope in brief](ATLAS_PHASE_5_1_BRIEF.md) | — |
-| Current camera/hand/face FPS, gesture and startup acceptance | BLOCKED | [Windows camera-open and model setup issues](ATLAS_PERFORMANCE_BASELINE.md#current-camera-and-desktop-metrics) | Run the owner commands with a working camera and provision the pinned face detector. |
+| Current camera/hand/face FPS, gesture and startup acceptance | PARTIAL | [Live numerical baseline and exact procedures](ATLAS_PERFORMANCE_BASELINE.md#finalization-live-camera-verification) | Review the per-item finalization table. |
 | Live physical motor and desktop actions | NOT APPLICABLE | Phase 5.0 is preparation. Simulation ran. | Follow earlier Phase 4/3 live acceptance when authorized. |
 | Future Atlas acceptance metrics | NOT RUN | Atlas implementation begins with separately authorized 5.1. | Run each defined gate at the corresponding phase. |
+
+## Finalization changes to earlier gaps
+
+| Requirement | Previous | Updated | New evidence and limits | Remaining owner action |
+|---|---|---|---|---|
+| Design approval and branch selection | PARTIAL | PASS | Owner approved the design direction. Existing `codex/phase-5-atlas` and its base were verified. | Separately authorize 5.1 when ready. |
+| Installed laptop memory and accelerator inventory | PARTIAL | PASS | Task Manager confirmed 16 GB LPDDR5, 7467 MT/s, 579 MB reserved, Intel Graphics and Intel AI Boost. | Accelerator/model compatibility tests belong to later phases. |
+| Matched memory conditions and desktop capability | PARTIAL | PARTIAL | Owner estimate about 4–5 GB in use at normal load. Task Manager and two Win32 snapshots document working-session pressure. Desktop has owner-reported 16 GB only. | Capture controlled normal desktop memory and assess the desktop CPU, GPU, memory and devices. |
+| Live camera identity, format, FPS and cleanup | BLOCKED | PASS | UGREEN Camera 4K mapped to MSMF index 0, 1920 × 1080 actual frames and roughly 60 FPS. The worker released the camera and subsequent runs reopened it. | Reprobe after a device or driver change. |
+| Pinned face-model availability | BLOCKED | PASS | Repository setup retrieved the exact public artifact and verified its pinned SHA-256. | Use the existing setup if it is missing on another machine. |
+| Live face tracking | BLOCKED | PASS | Three production tracking runs produced 5,400 frames and face observations on 5,345. One run exercised additional loss and reacquisition paths. | Use the observed face-count breakdown when comparing runs. |
+| Matched two-hand tracking and combined load | BLOCKED | PARTIAL | Two of three follow-up hand-only runs sustained two hands on every frame, at 39.40 and 37.56 FPS. The other run measured 78.8% two-hand coverage. Combined run 3 detected two hands and one face in 965/1,071 frames. Earlier combined runs had lower coverage. | Obtain a third sustained hand-only run and repeat the high-coverage combined condition. [Steady two-hand results](ATLAS_PERFORMANCE_BASELINE.md#steady-two-hand-follow-up) |
+| Live face input with simulated motor | BLOCKED | PASS | Three runs accepted virtual movement and reported hardware output disabled. Motor run 3 observed two hands on all frames and one face on 982/1,025. | For matched shared-load comparisons, repeat the third run's coverage. |
+| Live gesture simulation | BLOCKED | PASS | Three preview runs recorded 224, 205 and 206 virtual cursor moves with release on exit. | The remaining physical onset metric is separate. [Gesture results](ATLAS_PERFORMANCE_BASELINE.md#gesture-simulation-and-preview-startup) |
+| Application startup | BLOCKED | PASS | Three fresh visible gesture launches reached the first frame and event pump in 9.20, 9.21 and 9.36 s. Each observed the owner's help toggle. | Repeat if camera, backend or preview settings change. |
+| Live microphone | PARTIAL | PARTIAL | UGREEN, Intel array and headset enumerate and accept 48 kHz WASAPI mono float32. | Verify the selected endpoint in the Windows input meter. SAPI voice inventory remains a separate check. |
+| Active and idle CPU/RAM/GPU evidence | NOT RUN | PARTIAL | Active process results, a representative active GPU counter sample and a six-second post-test whole-host CPU/RAM sample are available. | Match the background workload and capture per-run GPU readings if needed for strict comparisons. |
+| Physical gesture onset to response | NOT RUN | NOT RUN | Host timings begin after frame delivery and cannot measure physical onset. | Use the controlled, shared-clock procedure when available. |
+| Adapter self-approval prevention | NOT RUN | NOT RUN | Explicit keyboard, mouse, accessibility, focus and replay tests were added to the design. | Implement and verify the approval boundary before exposing applicable live tools. |
+| Future Atlas inference and physical motor operation | NOT RUN | NOT RUN | Model/runtime work is deferred. Motor benchmarking uses simulation. | Run separately authorized milestone tests. |
 
 ## Deliverables
 

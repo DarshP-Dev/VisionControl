@@ -1,6 +1,8 @@
 # Phase 5.0 worklog
 
-2026-11-30. Phase 5.0 covers architecture and preparation. Initial checkout was clean on `main` at `d5155befdbac74c2fa30f3f3a2ba062bfaf51e58`. Source, logs, history, model setup, hardware assets and tests were inspected before planning. [Repository audit](PHASE_5_0_REPOSITORY_AUDIT.md).
+## Original architecture and preparation
+
+2026-11-30. The initial checkout was clean on `main` at `d5155befdbac74c2fa30f3f3a2ba062bfaf51e58`. Source, logs, history, model setup, hardware assets and tests were inspected before planning. [Repository audit](PHASE_5_0_REPOSITORY_AUDIT.md).
 
 ## Work completed
 
@@ -44,3 +46,21 @@ Other verification commands:
 Architecture is local-first with independent Atlas process and one vision camera owner. The Windows discovery results favor CPU-first development, native-rate capture and stateful resampling. Proposed 5.1 pins need binary/import validation when that phase begins. No current trial proved live mic audio, camera/gesture performance, installed SAPI voices or combined AI/GPU throughput.
 
 Phase 5.0 documentation is ready for review. The owner should run the interactive Windows capture and diagnostic procedures and confirm base/branch choice before full acceptance. Phase 5.1 starts only after authorization. Physical Phase 4 integration proceeds on its existing schedule. [Acceptance gaps](PHASE_5_0_COMPLETION_AUDIT.md).
+
+## Finalization on the Atlas branch
+
+The owner approved the architecture, security direction, interface, technology evaluation and 5.1 audio direction. Finalization began clean on `codex/phase-5-atlas` at review commit `ad895a3` and used the existing worktree. The stable merge base and published review commit were verified with local Git and read-only GitHub comparisons. The finalization changes are documentation only and are for a local commit. [Finalization Git evidence](PHASE_5_0_REPOSITORY_AUDIT.md#finalization-git-state).
+
+- The owner corrected the UGREEN connection and provided Task Manager memory and accelerator readings. PnP and native Media Foundation independently identified the RGB camera. The sandbox could enumerate but could not open it. The camera-only smoke and repeated sync delivery runs worked through the Windows process outside the sandbox.
+- The pinned BlazeFace setup initially failed DNS inside the sandbox. The authorized retry succeeded and verified the exact expected SHA-256. The ignored artifact was retained locally. PortAudio probes identified the UGREEN, headset and Intel microphone endpoints and their accepted settings. No microphone audio was recorded.
+- Captured independent working-session memory and power observations and a representative GPU counter sample. The owner normal-use RAM estimate and separate desktop's installed capacity are marked as owner-reported.
+- Ran owner-assisted headless benchmarks using the existing hand-tracker CLI and simulated motor path. The intended and actual observed workloads are distinguished in the baseline. Reports are numerical and remain locally ignored. [Measurements and limitations](ATLAS_PERFORMANCE_BASELINE.md).
+- Ran three visible gesture simulations and measured startup of the same previews. An initial headless startup proxy was rejected at argument parsing because the tracker requires positive warm-up. The recorded startup timings use the successful preview measurement, with help-toggle confirmation in all three trials.
+- The owner stayed for three additional hand-only runs with steady palms. Two sustained two detections for every measured frame. The first follow-up measured 78.8% two-hand coverage. [Follow-up results](ATLAS_PERFORMANCE_BASELINE.md#steady-two-hand-follow-up).
+- Expanded the approved milestone detail and added laptop and desktop profile requirements, explicit negative self-approval tests and the related enforcement limitations. Updated the Phase 5.1 brief for session-local device selection. These refinements changed design documents only. No inference runtime or LLM was provisioned, and Phase 5.1 implementation did not begin.
+
+### Finalization validation
+
+Reran `python -B -m unittest discover` for camera, hand tracking, face tracking, controls and motor control using the original discovery arguments above. All **934 tests passed**, with zero failures and skips. `python -B -m pip check` passed. `python -B -m face_tracking.download_model` reverified the installed pinned artifact. The original 1,120-test run remains a separate historical result.
+
+The final text audit checks repository links and anchors, table structure and code fences, the eight architecture diagrams by count, approved milestone numbering, PowerShell syntax, benchmark safety flags and staged scope. Remaining evidence gaps and owner instructions are in the acceptance audit. [Updated disposition](PHASE_5_0_COMPLETION_AUDIT.md#finalization-changes-to-earlier-gaps).

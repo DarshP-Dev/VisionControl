@@ -173,6 +173,21 @@ flowchart LR
     C -->|"Untrusted structured result"| L
 ```
 
+## Windows hardware profiles
+
+Use the same Atlas build on both Windows computers with versioned local profiles. Keep hardware observations separate from requested limits. Profile resolution starts with safe defaults, adds verified local capabilities, then applies the owner's selected profile and overrides within those capabilities. Resolve devices per session and report effective settings and fallback reasons. Store no device serials or paths in shareable diagnostics.
+
+| Proposed settings group | Policy and runtime behavior |
+|---|---|
+| `cpu`, `power` | Set per-worker thread caps and a reserve for vision/UI. Balanced on the laptop, conservative on battery. A desktop profile can raise concurrency only after a matched load test. |
+| `memory` | Sample OS available RAM and process high-water marks. Use a minimum OS reserve and per-model estimates with margin. Pause background work under pressure and unload idle models after a configurable grace period. Avoid repeated reloads by requiring sustained recovery. |
+| `accelerator` | Probe the selected backend and fall back to CPU with a status reason. Record dedicated memory and shared-system consumption separately. Shared memory counts toward RAM pressure. NPU support remains a future provider investigation. |
+| `models` | Choose from explicit approved model IDs with artifact hashes, working-memory caps, bounded context and one heavy model initially. Load lazily. On insufficient headroom use deterministic commands or report local reasoning unavailable. Cloud stays independently opt-in. |
+| `speech`, `background` | Endpoint selector, accepted native input, VAD and worker budget. Configure STT candidate/threads and limits on wake, waveform, OCR and proactive work. Rate-limit or pause secondary work before degrading vision. |
+| `vision` | Store a camera selector and an independently verified backend, resolution, requested rate, capture mode and face bounds. Pass these to the existing vision owner only by explicit configuration. Report measured delivery, workload counts and pacing separately. |
+
+The laptop profile starts CPU-first and favors predictable behavior under multitasking, with short context and deferred heavy work. The desktop profile also starts CPU-first until its CPU, GPU, usable RAM, dedicated/shared memory and backend are measured. Release both profiles through the same capability and regression gates. Phase 5.0 defines the contract for later implementation. [Profile values and evidence gates](ATLAS_TECHNOLOGY_EVALUATION.md#windows-deployment-profiles).
+
 ## Proposed package boundaries
 
 Add a sibling Python package `atlas/` following the current component-oriented layout. `contracts/` defines messages and ports, `core/` supervises lifecycle and task routing, `audio/` owns capture and DSP, `perception/` holds STT/wake/screen adapters, `providers/` holds model adapters, `policy/` owns validation/approval, `tools/` holds typed adapters and verifiers, `ui/` owns presentation and trusted approval channels, `storage/` is the persistence boundary, and `integrations/` bridges legacy vision. Tests live beside the component or under its `tests/` as with existing packages. Lower layers depend on contracts and injected ports, so audio and fakes run independently of Qt, providers and drivers.

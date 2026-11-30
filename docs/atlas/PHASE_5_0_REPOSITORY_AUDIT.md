@@ -15,6 +15,10 @@ Captured 2026-11-30 in `C:/Users/Darsh/VisionControl`. Findings describe the aud
 
 Commands used include `git rev-parse --show-toplevel`, `git rev-parse HEAD`, `git status --porcelain=v1 --branch`, `git for-each-ref`, `git remote -v`, `git worktree list`, `git log --all` and `git ls-files`. The project has 835 tracked files including multiple deliberate CAD revisions and artifacts. No repository or parent `AGENTS.md` was found in scope.
 
+### Finalization Git state
+
+Finalization began with a clean `codex/phase-5-atlas` checked out in the primary worktree at `ad895a39d3389dfb52730f883ab237c9bccdc79f`. That review commit contains the README and twelve Atlas documents. It already tracked the branch published earlier. Read-only GitHub comparisons returned identical for remote Atlas against that commit and for remote `main` against `d5155befdbac74c2fa30f3f3a2ba062bfaf51e58`. The merge base remains `d5155be`. The four existing sibling benchmark worktrees still point to that base. The local finalization commit targets the existing Atlas branch and contains documentation only. No additional branch or worktree is required.
+
 ## Implementation and reuse
 
 | Component and files reviewed | Current behavior | Reuse classification |
