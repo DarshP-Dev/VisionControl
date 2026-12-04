@@ -25,7 +25,8 @@ PowerShell commands. Real webcam/desktop acceptance remains pending owner testin
 
 [Atlas roadmap](docs/atlas/ATLAS_PHASE_5_ROADMAP.md) ·
 [Phase 5.0 completion audit](docs/atlas/PHASE_5_0_COMPLETION_AUDIT.md) ·
-[Phase 5.1 audio infrastructure brief](docs/atlas/ATLAS_PHASE_5_1_BRIEF.md)
+[Phase 5.1 audio infrastructure brief](docs/atlas/ATLAS_PHASE_5_1_BRIEF.md) ·
+[Atlas audio setup and diagnostics](docs/atlas/ATLAS_AUDIO_INFRASTRUCTURE.md)
 
 Atlas is a proposed Windows desktop assistant. Its development can proceed in
 parallel with [Phase 4 hardware work](hardware/freestanding_mount/README.md).

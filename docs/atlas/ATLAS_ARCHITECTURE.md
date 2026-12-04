@@ -78,6 +78,8 @@ flowchart LR
     F -.-> H["Future partial or exact final transcript"]
 ```
 
+Phase 5.1 implements the explicitly activated input, bounded callback and worker, canonical frame contract and local VAD. The audio worker closes the input on mute, stop or loss and invalidates its stream epoch. Diagnostic timing distinguishes the host-monotonic interval after the last contributing callback from estimates derived from the ADC or fallback sample clock. [Audio infrastructure](ATLAS_AUDIO_INFRASTRUCTURE.md).
+
 ## 5 · Reasoning and execution
 
 ```mermaid
@@ -180,7 +182,7 @@ Use the same Atlas build on both Windows computers with versioned local profiles
 | Proposed settings group | Policy and runtime behavior |
 |---|---|
 | `cpu`, `power` | Set per-worker thread caps and a reserve for vision/UI. Balanced on the laptop, conservative on battery. A desktop profile can raise concurrency only after a matched load test. |
-| `memory` | Sample OS available RAM and process high-water marks. Use a minimum OS reserve and per-model estimates with margin. Pause background work under pressure and unload idle models after a configurable grace period. Avoid repeated reloads by requiring sustained recovery. |
+| `memory` | Sample OS available RAM and process high-water marks. Use approximately 2 GiB OS headroom where practical and per-model estimates with margin. The laptop owner expects 4–5 GB available during normal use. Pause background work under pressure and unload idle models after a configurable grace period. Avoid repeated reloads by requiring sustained recovery. |
 | `accelerator` | Probe the selected backend and fall back to CPU with a status reason. Record dedicated memory and shared-system consumption separately. Shared memory counts toward RAM pressure. NPU support remains a future provider investigation. |
 | `models` | Choose from explicit approved model IDs with artifact hashes, working-memory caps, bounded context and one heavy model initially. Load lazily. On insufficient headroom use deterministic commands or report local reasoning unavailable. Cloud stays independently opt-in. |
 | `speech`, `background` | Endpoint selector, accepted native input, VAD and worker budget. Configure STT candidate/threads and limits on wake, waveform, OCR and proactive work. Rate-limit or pause secondary work before degrading vision. |

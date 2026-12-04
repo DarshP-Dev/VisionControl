@@ -49,7 +49,7 @@ The owner held both palms steadily for three additional headless, hand-only runs
 | 2 | 30.03 | 1183 | 39.40 | 29.64 / 31.83 | 154.66 | 341.54 | 0/0/1183 | 100.0% | 29.64 / 31.83 |
 | 3 | 30.01 | 1127 | 37.56 | 33.94 / 46.71 | 160.54 | 341.52 | 0/0/1127 | 100.0% | 33.94 / 46.71 |
 
-The two sustained trials provide a usable reference for comparable laptop workloads. A third sustained comparison run and repeated high-coverage combined/virtual-motor runs would close the remaining matched-workload gap. Run the future Phase 5.1 regression as fresh paired trials under the same conditions and report observed hand bins.
+The two sustained trials provide a usable reference for comparable laptop workloads. Before implementing Phase 5.1, an additional owner-assisted audio-off run on the same headless profile observed exactly two hands on all **1,294** frames. It measured **43.13 FPS** in 30.00 s, with p95/p99 **26.64 / 30.56 ms** and **157.11%** CPU relative to one core. The three sustained observations are useful historical references. The Phase 5.1 coexistence gate still uses fresh pairs with matched conditions and observed hand populations. Repeated high-coverage combined and virtual-motor workloads remain separate.
 
 ### Gesture simulation and preview startup
 
@@ -68,6 +68,22 @@ The startup diagnostic timed each fresh launch using the shared Windows performa
 Windows GPU Engine and GPU Process Memory counters were available outside the sandbox. A separate ten-sample, 1 Hz observation of the running tracker during the interactive benchmark block reported 3D engine mean **17.28%** and peak **21.84%**, video-processing mean **15.92%** and peak **16.17%**, and zero on the sampled compute engine. Per-instance shared usage peaked at **112.50 MiB**, and sampled dedicated usage was zero. These are per-engine or per-instance counters from one active block. Time-aligned GPU values for each trial and a matched idle GPU baseline were not collected. The configured hand and face model delegates use CPU, while the measured process can also use GPU resources for video.
 
 After camera and tracker shutdown and before regression testing, six one-second working-session samples gave median whole-host CPU **4.10%** and **4.90 GiB** median available RAM, with **4.83 GiB** minimum. These host-level readings provide context for the active process metrics and have a different denominator. Background applications remained under owner control. [Host workload observations](ATLAS_HARDWARE_ASSESSMENT.md#memory-observations).
+
+## Phase 5.1 standalone audio timing
+
+On 2026-12-04, three fresh 30 s UGREEN WASAPI runs sampled the ordinary working room. The owner could not provide a quiet room in this session. Use the earlier quiet reports for historical comparison. [Published quiet-room runs](PHASE_5_1_QUIET_ROOM_RESULTS.md).
+
+All three negotiated 48 kHz, mono, float32 and published 16 kHz mono PCM S16LE in 20 ms frames. Native callbacks had 480 samples (10 ms) in every case. PortAudio reported 22 ms of input latency and no usable ADC time. Every accepted callback reported an ADC time 8 ms in the future. Stream clock advancement differed from the host monotonic clock by roughly 0.002–0.003 ms between the two probes per run. The two clock probes test relative advancement over the session. They do not validate hardware capture timestamps.
+
+| Ambient run | Callbacks | Canonical frames (speech-marked) | Callback interval p95 / p99 / max (ms) | Estimated delivery p95 / p99 (ms) | Latest callback to publish p95 / p99 (ms) | Ingress / output peak (ms) | CPU (% one core) | Incremental peak working set (MiB) |
+|---|---:|---:|---|---|---|---|---:|---:|
+| 1 | 2,998 | 1,498 (1,229) | 11.88 / 12.61 / 35.47 | 27.24 / 34.86 | 5.64 / 7.61 | 20 / 40 | 8.96 | 23.47 |
+| 2 | 2,988 | 1,493 (1,331) | 11.98 / 12.87 / 127.89 | 126.76 / 129.13 | 5.50 / 9.36 | 40 / 80 | 8.96 | 23.43 |
+| 3 | 2,998 | 1,498 (1,326) | 11.99 / 12.63 / 27.68 | 34.20 / 36.12 | 5.61 / 7.68 | 30 / 40 | 9.11 | 23.08 |
+
+All three released the microphone and owner thread. They reported zero callback drops, stale native blocks, stale or overflowed output frames, status flags or discontinuities. The VAD counts describe unknown ambient activity. They provide neither speech accuracy nor the quiet-room behavior.
+
+The latest callback-to-worker p95 was 4.78–4.86 ms and frame conversion p95 was 0.79–0.80 ms. Resampler backlog and the incomplete canonical frame tail were 20.0 ms and 17.5 ms of audio at p95 in all three runs. The ambient outlier had a 127.89 ms maximum callback interval, a 127.75 ms maximum callback-to-worker age, and a 128.48 ms maximum callback-to-publish interval. Its callback-estimated block timestamp ran 103.16 ms ahead of the anchored sample timeline at p95, compared with 10.61 and 11.39 ms in the other runs. The estimates capture an input scheduling or delivery gap carried forward by that segment's sample clock. The host-side observations leave the contributions from WASAPI, driver buffering, Python thread scheduling and other Windows processes unresolved. [Timing definitions](ATLAS_AUDIO_INFRASTRUCTURE.md#reading-the-measurements).
 
 ## Original camera and desktop metrics
 

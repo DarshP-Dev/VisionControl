@@ -228,3 +228,4 @@ __marimo__/
 
 # Local performance benchmark reports
 /hand_tracking/benchmarks/
+/.venv-atlas-audio/

@@ -1,6 +1,6 @@
 # Phase 5.1 implementation brief · audio infrastructure
 
-The owner approved the audio design direction. Implementation requires separate authorization. Use the Phase 5.0 branch and keep this stage independently runnable and testable on both Windows profiles.
+The owner approved the audio design direction and authorized Phase 5.1. Use the Atlas branch and keep this stage independently runnable and testable on both Windows profiles. [Implemented configuration and commands](ATLAS_AUDIO_INFRASTRUCTURE.md).
 
 ## Entry points and file plan
 
